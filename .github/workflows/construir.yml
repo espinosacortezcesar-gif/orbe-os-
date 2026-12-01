@@ -1,6 +1,6 @@
 
 
-name: Construir ISO de Orbe OS
+- name:Construir ISO de Orbe OS #1
 
 on:
   workflow_dispatch:
@@ -27,12 +27,18 @@ jobs:
             unzip \
             git
 
-      - name: Comprobar estructura
-        run: |
-          test -f orbe-os/iso/construir-iso.sh
-          test -f orbe-os/iso/profiledef.sh
-          test -f orbe-os/iso/packages.x86_64
-          echo "Estructura de Orbe OS correcta"
+      -- name: Extraer Orbe OS
+  run: |
+    unzip -q orbe-os-2.0.zip
+
+- name: Comprobar estructura
+  run: |
+    test -f orbe-os/iso/construir-iso.sh
+    test -f orbe-os/iso/profiledef.sh
+    test -f orbe-os/iso/packages.x86_64
+    test -f orbe-os/iso/pacman.conf
+    test -f orbe-os/install.sh
+    echo "Estructura de Orbe OS correcta"
 
       - name: Preparar compilador
         run: |
