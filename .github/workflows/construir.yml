@@ -1,0 +1,44 @@
+
+name: Construir ISO de Orbe OS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Arch Linux
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --needed --noconfirm archiso base-devel unzip
+
+      - name: Extraer Orbe OS
+        run: |
+          unzip -q orbe-os-2.0.zip      
+          cd orbe-os-nuevo
+          chmod +x iso/construir-iso.sh
+
+      - name: Crear usuario de compilación
+        run: |
+          useradd -m builder
+          chown -R builder:builder orbe-os-nuevo/pkg
+
+      - name: Construir ISO
+        run: |
+          cd orbe-os-nuevo
+          SUDO_USER=builder ./iso/construir-iso.sh
+
+      - name: Publicar ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbe-OS-ISO
+          path: orbe-os-nuevo/iso/salida/*.iso
+          if-no-files-found: error
+          retention-days: 7
