@@ -1,4 +1,5 @@
 
+
 name: Construir ISO de Orbe OS
 
 on:
@@ -7,38 +8,47 @@ on:
 jobs:
   construir:
     runs-on: ubuntu-latest
+
     container:
-      image: archlinux:base-devel
+      image: archlinux:latest
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Preparar Arch Linux
+      - name: Preparar herramientas
         run: |
           pacman -Syu --noconfirm
-          pacman -S --needed --noconfirm archiso base-devel unzip
+          pacman -S --needed --noconfirm \
+            archiso \
+            archlinux-keyring \
+            base-devel \
+            pacman-contrib \
+            unzip \
+            git
 
-      - name: Extraer Orbe OS
+      - name: Comprobar estructura
         run: |
-          unzip -q orbe-os-2.0.zip      
-          cd orbe-os-nuevo
-          chmod +x iso/construir-iso.sh
+          test -f orbe-os/iso/construir-iso.sh
+          test -f orbe-os/iso/profiledef.sh
+          test -f orbe-os/iso/packages.x86_64
+          echo "Estructura de Orbe OS correcta"
 
-      - name: Crear usuario de compilación
+      - name: Preparar compilador
         run: |
           useradd -m builder
-          chown -R builder:builder orbe-os-nuevo/pkg
+          chown -R builder:builder orbe-os/pkg
+          chmod +x orbe-os/iso/construir-iso.sh
 
-      - name: Construir ISO
+      - name: Construir Orbe OS
         run: |
-          cd orbe-os-nuevo
+          cd orbe-os
           SUDO_USER=builder ./iso/construir-iso.sh
 
       - name: Publicar ISO
         uses: actions/upload-artifact@v4
         with:
           name: Orbe-OS-ISO
-          path: orbe-os-nuevo/iso/salida/*.iso
+          path: orbe-os/iso/salida/*.iso
           if-no-files-found: error
           retention-days: 7
